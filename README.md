@@ -20,8 +20,10 @@ Notion に似たドキュメント作成アプリです。ログイン・共同�
 
 ## ローカル開発
 
+Node.js 24.24.0 と npm を使用します。mise を使う場合は `mise install` で指定バージョンを導入できます。
+
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
