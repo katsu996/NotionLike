@@ -33,9 +33,9 @@ http://localhost:3000 で開けます。
 
 1. リポジトリの **Settings → Pages → Build and deployment** で **GitHub Actions** を選択
 2. `main` ブランチへ push すると `.github/workflows/deploy.yml` が自動デプロイします
-3. 公開 URL: `https://<username>.github.io/test-Notion/`
+3. 公開 URL: `https://<username>.github.io/NotionLike/`
 
-> `next.config.ts` の `basePath` はリポジトリ名 `test-Notion` に合わせています。リポジトリ名を変更した場合は `basePath` も更新してください。
+> `next.config.ts` の `basePath` はリポジトリ名 `NotionLike` に合わせています。リポジトリ名を変更した場合は `basePath` も更新してください。
 
 ## 使い方
 

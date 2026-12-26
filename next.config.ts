@@ -1,7 +1,7 @@
 import type { NextConfig } from "next";
 
 const isProd = process.env.NODE_ENV === "production";
-const basePath = isProd ? "/test-Notion" : "";
+const basePath = isProd ? "/NotionLike" : "";
 
 const nextConfig: NextConfig = {
   output: "export",
