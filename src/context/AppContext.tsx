@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
   useReducer,
+  useState,
   type ReactNode,
 } from "react";
 import { loadState, saveState } from "@/lib/storage";
@@ -134,6 +135,7 @@ function reducer(state: AppState, action: Action): AppState {
 
 interface AppContextValue {
   state: AppState;
+  restored: boolean;
   currentPage: Page | null;
   childPages: (parentId: string | null) => Page[];
   setCurrentPage: (pageId: string) => void;
@@ -154,16 +156,19 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, createInitialState() as AppState);
+  const [state, dispatch] = useReducer(reducer, undefined, createInitialState);
+  const [restored, setRestored] = useState(false);
 
   useEffect(() => {
     dispatch({ type: "HYDRATE", state: loadState() });
+    setRestored(true);
   }, []);
 
   useEffect(() => {
+    if (!restored) return;
     saveState(state);
     document.documentElement.classList.toggle("dark", state.theme === "dark");
-  }, [state]);
+  }, [state, restored]);
 
   const currentPage = state.pages[state.currentPageId] ?? null;
 
@@ -230,6 +235,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const value = useMemo<AppContextValue>(
     () => ({
       state,
+      restored,
       currentPage,
       childPages,
       setCurrentPage: (pageId) =>
@@ -250,6 +256,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       state,
+      restored,
       currentPage,
       childPages,
       updateBlocks,

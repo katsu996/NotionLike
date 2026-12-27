@@ -6,7 +6,7 @@ import { BlockItem } from "./BlockItem";
 import { PAGE_ICONS } from "@/lib/types";
 
 export function Editor() {
-  const { currentPage, updatePage, state, setSidebar } = useApp();
+  const { currentPage, updatePage, state, restored, setSidebar } = useApp();
   const blockRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const titleRef = useRef<HTMLTextAreaElement>(null);
 
@@ -103,8 +103,12 @@ export function Editor() {
           >
             ☰ サイドバー
           </button>
-          <span>·</span>
-          <span>最終更新: {new Date(currentPage.updatedAt).toLocaleString("ja-JP")}</span>
+          {restored && (
+            <>
+              <span>·</span>
+              <span>最終更新: {new Date(currentPage.updatedAt).toLocaleString("ja-JP")}</span>
+            </>
+          )}
         </div>
 
         {/* Blocks */}
