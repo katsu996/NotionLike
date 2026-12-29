@@ -108,12 +108,17 @@ export function BlockItem({
       const slashIndex = text.lastIndexOf("/");
       const newContent = slashIndex >= 0 ? text.slice(0, slashIndex) : text;
       el.textContent = newContent;
-      changeBlockType(pageId, block.id, item.type);
-      updateBlock(pageId, block.id, { content: newContent });
+      changeBlockType(pageId, block.id, item.type, newContent);
       setSlashMenu(null);
-      el.focus();
+      // List and callout blocks replace the editable element on render.
+      requestAnimationFrame(() => {
+        const editor = contentRef.current;
+        if (!editor) return;
+        editor.focus();
+        window.getSelection()?.collapse(editor, editor.childNodes.length);
+      });
     },
-    [block.id, changeBlockType, pageId, updateBlock]
+    [block.id, changeBlockType, pageId]
   );
 
   const handleInput = useCallback(() => {
