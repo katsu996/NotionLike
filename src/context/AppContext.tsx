@@ -150,7 +150,7 @@ interface AppContextValue {
   addBlock: (pageId: string, afterIndex: number, type?: BlockType) => void;
   updateBlock: (pageId: string, blockId: string, updates: Partial<Block>) => void;
   deleteBlock: (pageId: string, blockId: string) => void;
-  changeBlockType: (pageId: string, blockId: string, type: BlockType) => void;
+  changeBlockType: (pageId: string, blockId: string, type: BlockType, content: string) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -215,13 +215,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   );
 
   const changeBlockType = useCallback(
-    (pageId: string, blockId: string, type: BlockType) => {
+    (pageId: string, blockId: string, type: BlockType, content: string) => {
       const page = state.pages[pageId];
       if (!page) return;
       const blocks = page.blocks.map((b) => {
         if (b.id !== blockId) return b;
         return {
-          ...createBlock(type, b.content),
+          ...createBlock(type, content),
           id: b.id,
           checked: type === "todo" ? b.checked ?? false : undefined,
           icon: type === "callout" ? b.icon ?? "💡" : undefined,
