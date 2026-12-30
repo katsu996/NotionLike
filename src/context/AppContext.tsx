@@ -7,7 +7,6 @@ import {
   useEffect,
   useMemo,
   useReducer,
-  useState,
   type ReactNode,
 } from "react";
 import { loadState, saveState } from "@/lib/storage";
@@ -156,12 +155,17 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, undefined, createInitialState);
-  const [restored, setRestored] = useState(false);
+  const [{ state, restored }, dispatch] = useReducer(
+    (current: { state: AppState; restored: boolean }, action: Action) => ({
+      state: reducer(current.state, action),
+      restored: current.restored || action.type === "HYDRATE",
+    }),
+    undefined,
+    () => ({ state: createInitialState(), restored: false })
+  );
 
   useEffect(() => {
     dispatch({ type: "HYDRATE", state: loadState() });
-    setRestored(true);
   }, []);
 
   useEffect(() => {
