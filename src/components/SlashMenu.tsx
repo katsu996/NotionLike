@@ -25,10 +25,6 @@ export function SlashMenu({ query, position, onSelect, onClose }: SlashMenuProps
   });
 
   useEffect(() => {
-    setSelectedIndex(0);
-  }, [query]);
-
-  useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();

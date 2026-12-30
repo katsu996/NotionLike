@@ -57,7 +57,12 @@ export function Editor() {
     );
   }
 
+  const listNumbers: number[] = [];
   let numberedCounter = 0;
+  for (const block of currentPage.blocks) {
+    numberedCounter = block.type === "numbered_list" ? numberedCounter + 1 : 0;
+    listNumbers.push(numberedCounter);
+  }
 
   return (
     <div className="notion-scroll flex-1 overflow-y-auto">
@@ -114,12 +119,6 @@ export function Editor() {
         {/* Blocks */}
         <div className="relative pl-0 md:pl-8">
           {currentPage.blocks.map((block, index) => {
-            if (block.type === "numbered_list") {
-              numberedCounter++;
-            } else {
-              numberedCounter = 0;
-            }
-
             return (
               <div
                 key={block.id}
@@ -133,7 +132,7 @@ export function Editor() {
                   block={block}
                   index={index}
                   pageId={currentPage.id}
-                  listNumber={numberedCounter}
+                  listNumber={listNumbers[index]}
                   onFocusNext={onFocusNext}
                   onFocusPrev={onFocusPrev}
                 />

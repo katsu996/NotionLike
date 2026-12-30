@@ -322,6 +322,7 @@ export function BlockItem({
 
       {slashMenu && (
         <SlashMenu
+          key={slashMenu.query}
           query={slashMenu.query}
           position={slashMenu.position}
           onSelect={handleSlashSelect}
