@@ -20,7 +20,7 @@ Notion に似たドキュメント作成アプリです。ログイン・共同�
 
 ## ローカル開発
 
-Node.js 24.24.0 と pnpm 12.30.0 を使用します。mise を使う場合は `mise install` で両方を導入できます。
+Node.js 26.15.1 と pnpm 12.30.0 を使用します。mise を使う場合は `mise install` で両方を導入できます。
 
 ```bash
 pnpm install --frozen-lockfile
