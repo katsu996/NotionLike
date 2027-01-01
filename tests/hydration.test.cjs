@@ -18,15 +18,18 @@ test("hydrate the welcome page before restoring and saving local data", async (t
   current.title = "保存済みメモ";
   current.updatedAt = Date.UTC(2024, 0, 1);
   saved.theme = "dark";
-  await page.addInitScript(({ key, saved }) => {
-    localStorage.setItem(key, JSON.stringify(saved));
-    window.writes = [];
-    const set = Storage.prototype.setItem;
-    Storage.prototype.setItem = function (name, value) {
-      if (name === key) window.writes.push(JSON.parse(value));
-      set.call(this, name, value);
-    };
-  }, { key, saved });
+  await page.addInitScript(
+    ({ key, saved }) => {
+      localStorage.setItem(key, JSON.stringify(saved));
+      window.writes = [];
+      const set = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (name, value) {
+        if (name === key) window.writes.push(JSON.parse(value));
+        set.call(this, name, value);
+      };
+    },
+    { key, saved },
+  );
   await page.reload({ waitUntil: "networkidle" });
   assert.deepEqual(errors, []);
   assert.equal(await page.locator("textarea").inputValue(), current.title);

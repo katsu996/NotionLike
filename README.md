@@ -29,6 +29,15 @@ pnpm run dev
 
 http://localhost:3000 で開けます。
 
+### コード品質
+
+- `pnpm lint`: Oxlint（Next.js、React Hooks、アクセシビリティの既存ルールを移行）
+- `pnpm format` / `pnpm format:check`: Oxfmt
+- `pnpm type-check`: TypeScript
+- `pnpm check`: lint・format・型チェック
+
+Oxlint 未実装の Next.js の内部遷移チェックと React の非推奨 API チェックのみ、対応する公式 ESLint 互換プラグインを Oxlint 内で実行します（ESLint CLI と eslint-config-next は削除済み。プラグインの peer 依存は残ります）。React の JSX import 判定は新しい JSX transform、React Compiler の config/gating は Oxlint の固定設定に対応します。既存の Hooks 依存配列警告は無効化していません。ブラウザテストは静的出力を `/NotionLike/` に配信して `pnpm test:browser` で実行できます。
+
 ## GitHub Pages へのデプロイ
 
 1. リポジトリの **Settings → Pages → Build and deployment** で **GitHub Actions** を選択
@@ -39,13 +48,13 @@ http://localhost:3000 で開けます。
 
 ## 使い方
 
-| 操作 | 説明 |
-|------|------|
-| `Enter` | 新しいブロックを追加 |
-| `Backspace`（空ブロック） | ブロックを削除 |
-| `/` | スラッシュメニューを表示 |
-| ページアイコンをクリック | アイコンを変更 |
-| サイドバー「+ 新規ページ」 | ページを追加 |
+| 操作                       | 説明                     |
+| -------------------------- | ------------------------ |
+| `Enter`                    | 新しいブロックを追加     |
+| `Backspace`（空ブロック）  | ブロックを削除           |
+| `/`                        | スラッシュメニューを表示 |
+| ページアイコンをクリック   | アイコンを変更           |
+| サイドバー「+ 新規ページ」 | ページを追加             |
 
 ## ライセンス
 

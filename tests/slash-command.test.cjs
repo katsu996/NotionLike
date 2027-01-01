@@ -9,10 +9,11 @@ test("selecting To-do preserves the block, text and checked state across reloads
   const page = await browser.newPage();
   const url = process.env.BASE_URL || "http://localhost:8080/NotionLike/";
   await page.goto(url, { waitUntil: "networkidle" });
-  const savedBlock = () => page.evaluate(() => {
-    const state = JSON.parse(localStorage.getItem("notion-clone-state"));
-    return state.pages[state.currentPageId].blocks[0];
-  });
+  const savedBlock = () =>
+    page.evaluate(() => {
+      const state = JSON.parse(localStorage.getItem("notion-clone-state"));
+      return state.pages[state.currentPageId].blocks[0];
+    });
 
   for (const command of ["/", "/todo"]) {
     await page.getByText("新規ページ", { exact: true }).click();

@@ -46,8 +46,7 @@ function getPlaceholder(type: BlockType): string {
 }
 
 function getBlockClassName(type: BlockType): string {
-  const base =
-    "w-full outline-none bg-transparent text-notion-text leading-relaxed break-words";
+  const base = "w-full outline-none bg-transparent text-notion-text leading-relaxed break-words";
   switch (type) {
     case "heading1":
       return `${base} text-[2em] font-bold leading-tight mt-4 mb-1`;
@@ -72,8 +71,7 @@ export function BlockItem({
   onFocusNext,
   onFocusPrev,
 }: BlockItemProps) {
-  const { updateBlock, deleteBlock, addBlock, changeBlockType, state } =
-    useApp();
+  const { updateBlock, deleteBlock, addBlock, changeBlockType, state } = useApp();
   const contentRef = useRef<HTMLDivElement>(null);
   const [slashMenu, setSlashMenu] = useState<{
     query: string;
@@ -118,7 +116,7 @@ export function BlockItem({
         window.getSelection()?.collapse(editor, editor.childNodes.length);
       });
     },
-    [block.id, changeBlockType, pageId]
+    [block.id, changeBlockType, pageId],
   );
 
   const handleInput = useCallback(() => {
@@ -162,9 +160,7 @@ export function BlockItem({
     if (e.key === "Backspace") {
       const text = el.textContent ?? "";
       const selection = window.getSelection();
-      const atStart =
-        selection?.anchorOffset === 0 &&
-        selection?.focusOffset === 0;
+      const atStart = selection?.anchorOffset === 0 && selection?.focusOffset === 0;
 
       if (text === "") {
         e.preventDefault();
@@ -220,9 +216,7 @@ export function BlockItem({
   const renderMarker = () => {
     switch (block.type) {
       case "bulleted_list":
-        return (
-          <span className="mt-[9px] shrink-0 select-none text-notion-text">•</span>
-        );
+        return <span className="mt-[9px] shrink-0 select-none text-notion-text">•</span>;
       case "numbered_list":
         return (
           <span className="mt-[7px] w-6 shrink-0 select-none text-right text-notion-muted">
@@ -233,9 +227,7 @@ export function BlockItem({
         return (
           <button
             type="button"
-            onClick={() =>
-              updateBlock(pageId, block.id, { checked: !block.checked })
-            }
+            onClick={() => updateBlock(pageId, block.id, { checked: !block.checked })}
             className={`mt-[7px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition-colors ${
               block.checked
                 ? "border-notion-accent bg-notion-accent text-white"
@@ -261,9 +253,7 @@ export function BlockItem({
   };
 
   const isListLike =
-    block.type === "bulleted_list" ||
-    block.type === "numbered_list" ||
-    block.type === "todo";
+    block.type === "bulleted_list" || block.type === "numbered_list" || block.type === "todo";
 
   const contentEl = (
     <div
@@ -272,9 +262,7 @@ export function BlockItem({
       suppressContentEditableWarning
       data-placeholder={getPlaceholder(block.type)}
       className={`${getBlockClassName(block.type)} ${
-        block.type === "todo" && block.checked
-          ? "text-notion-muted line-through"
-          : ""
+        block.type === "todo" && block.checked ? "text-notion-muted line-through" : ""
       }`}
       onInput={handleInput}
       onBlur={saveContent}
@@ -287,9 +275,7 @@ export function BlockItem({
     <>
       <div
         className={`block-wrapper group relative pl-0 ${
-          block.type === "callout"
-            ? "my-1 rounded-md bg-[var(--notion-callout-bg)] px-3 py-2"
-            : ""
+          block.type === "callout" ? "my-1 rounded-md bg-[var(--notion-callout-bg)] px-3 py-2" : ""
         }`}
       >
         <div className="block-handle absolute -left-7 top-1 flex opacity-0 transition-opacity group-hover:opacity-100 max-md:hidden">
@@ -314,7 +300,10 @@ export function BlockItem({
             {contentEl}
           </div>
         ) : isListLike ? (
-          <div className="flex gap-2">{renderMarker()}{contentEl}</div>
+          <div className="flex gap-2">
+            {renderMarker()}
+            {contentEl}
+          </div>
         ) : (
           contentEl
         )}

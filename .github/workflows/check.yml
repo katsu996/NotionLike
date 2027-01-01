@@ -1,0 +1,35 @@
+name: Verify
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.15.1"
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm build
+        env:
+          NODE_ENV: production
+      - run: pnpm exec playwright install --with-deps chromium
+      - name: Test static export in Chromium
+        run: |
+          mkdir -p /tmp/notion-static
+          ln -s "$PWD/out" /tmp/notion-static/NotionLike
+          python3 -m http.server --bind 127.0.0.1 8080 --directory /tmp/notion-static &
+          trap 'kill "$!"' EXIT
+          for attempt in {1..30}; do
+            if curl -fsS http://127.0.0.1:8080/NotionLike/ > /dev/null; then break; fi
+            sleep 1
+          done
+          pnpm test:browser

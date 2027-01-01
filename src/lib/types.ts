@@ -152,10 +152,7 @@ export function createBlock(type: BlockType = "paragraph", content = ""): Block 
   };
 }
 
-export function createPage(
-  title = "無題",
-  parentId: string | null = null
-): Page {
+export function createPage(title = "無題", parentId: string | null = null): Page {
   const now = Date.now();
   return {
     id: crypto.randomUUID(),
@@ -175,7 +172,7 @@ export function createInitialState(): AppState {
     createBlock("heading1", "Notion Clone へようこそ"),
     createBlock(
       "paragraph",
-      "これは Notion に似たドキュメントエディタです。左のサイドバーからページを追加・切り替えできます。"
+      "これは Notion に似たドキュメントエディタです。左のサイドバーからページを追加・切り替えできます。",
     ),
     createBlock("heading2", "使い方"),
     createBlock("bulleted_list", "「+ 新規ページ」でページを追加"),
