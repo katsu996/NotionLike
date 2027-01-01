@@ -20,6 +20,7 @@ function PageTreeItem({ pageId, depth = 0 }: PageTreeItemProps) {
   const [editing, setEditing] = useState(false);
   const [editTitle, setEditTitle] = useState("");
   const menuRef = useRef<HTMLDivElement>(null);
+  const renameInputRef = useRef<HTMLInputElement>(null);
   const isActive = state.currentPageId === pageId;
 
   useEffect(() => {
@@ -32,6 +33,11 @@ function PageTreeItem({ pageId, depth = 0 }: PageTreeItemProps) {
     document.addEventListener("mousedown", handler);
     return () => document.removeEventListener("mousedown", handler);
   }, [showMenu]);
+
+  // Focus the rename field only after the user explicitly opens it.
+  useEffect(() => {
+    if (editing) renameInputRef.current?.focus();
+  }, [editing]);
 
   if (!page) return null;
 
@@ -77,7 +83,8 @@ function PageTreeItem({ pageId, depth = 0 }: PageTreeItemProps) {
 
         {editing ? (
           <input
-            autoFocus
+            ref={renameInputRef}
+            aria-label="ページ名"
             value={editTitle}
             onChange={(e) => setEditTitle(e.target.value)}
             onBlur={commitRename}

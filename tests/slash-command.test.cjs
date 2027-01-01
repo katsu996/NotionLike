@@ -18,16 +18,20 @@ test("selecting To-do preserves the block, text and checked state across reloads
   for (const command of ["/", "/todo"]) {
     await page.getByText("新規ページ", { exact: true }).click();
     const { id } = await savedBlock();
-    const editor = page.locator("[contenteditable]");
+    const editor = page.getByRole("textbox", { name: "ブロック 1", exact: true });
     await editor.pressSequentially(`task${command}`);
     await page.getByText("To-do", { exact: true }).click();
     assert.deepEqual(await savedBlock(), { id, type: "todo", content: "task", checked: false });
-    await page.waitForSelector("[contenteditable]:focus");
+    await page.waitForSelector("[data-block-editor]:focus");
     await page.keyboard.type("!");
     await page.getByRole("button", { name: "完了にする", exact: true }).click();
     await page.reload({ waitUntil: "networkidle" });
     assert.deepEqual(await savedBlock(), { id, type: "todo", content: "task!", checked: true });
-    assert.equal(await editor.textContent(), "task!");
+    assert.equal(await editor.inputValue(), "task!");
     assert.equal(await page.getByRole("button", { name: "未完了にする" }).count(), 1);
+    assert.equal(
+      await editor.evaluate((el) => getComputedStyle(el).textDecorationLine),
+      "line-through",
+    );
   }
 });
