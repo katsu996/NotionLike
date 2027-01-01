@@ -50,13 +50,6 @@ body {
   overflow: hidden;
 }
 
-/* Contenteditable placeholder */
-[contenteditable][data-placeholder]:empty::before {
-  content: attr(data-placeholder);
-  color: var(--notion-muted);
-  pointer-events: none;
-}
-
 /* Scrollbar styling */
 .notion-scroll::-webkit-scrollbar {
   width: 8px;
@@ -90,7 +83,6 @@ body {
 
 /* Prevent iOS zoom on input focus */
 @media (max-width: 768px) {
-  [contenteditable],
   input,
   textarea {
     font-size: 16px !important;

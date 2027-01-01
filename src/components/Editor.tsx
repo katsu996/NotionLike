@@ -6,28 +6,18 @@ import { BlockItem } from "./BlockItem";
 import { PAGE_ICONS } from "@/lib/types";
 
 export function Editor() {
-  const { currentPage, updatePage, state, restored, setSidebar } = useApp();
+  const { currentPage, updatePage, restored, setSidebar } = useApp();
   const blockRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const titleRef = useRef<HTMLTextAreaElement>(null);
 
   const focusBlock = useCallback((index: number) => {
     setTimeout(() => {
-      const wrapper = document.querySelector(
-        `[data-block-index="${index}"] [contenteditable]`,
-      ) as HTMLElement | null;
-      if (wrapper) {
-        wrapper.focus();
-        const range = document.createRange();
-        const sel = window.getSelection();
-        if (wrapper.childNodes.length > 0) {
-          range.selectNodeContents(wrapper);
-          range.collapse(false);
-        } else {
-          range.setStart(wrapper, 0);
-          range.collapse(true);
-        }
-        sel?.removeAllRanges();
-        sel?.addRange(range);
+      const input = document.querySelector<HTMLTextAreaElement>(
+        `[data-block-index="${index}"] [data-block-editor]`,
+      );
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
       }
     }, 10);
   }, []);
@@ -40,7 +30,7 @@ export function Editor() {
   );
 
   useEffect(() => {
-    if (titleRef.current && currentPage) {
+    if (titleRef.current) {
       titleRef.current.style.height = "auto";
       titleRef.current.style.height = `${titleRef.current.scrollHeight}px`;
     }
@@ -82,6 +72,7 @@ export function Editor() {
 
           <textarea
             ref={titleRef}
+            aria-label="ページタイトル"
             value={currentPage.title}
             onChange={(e) => {
               updatePage(currentPage.id, { title: e.target.value });

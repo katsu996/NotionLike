@@ -1,15 +1,8 @@
 "use client";
 
-import {
-  useRef,
-  useEffect,
-  useCallback,
-  useState,
-  type KeyboardEvent,
-  type ClipboardEvent,
-} from "react";
+import { useRef, useEffect, useCallback, useState, type KeyboardEvent } from "react";
 import { useApp } from "@/context/AppContext";
-import type { Block, BlockType, SlashCommandItem } from "@/lib/types";
+import { createBlock, type Block, type BlockType, type SlashCommandItem } from "@/lib/types";
 import { SlashMenu } from "./SlashMenu";
 
 interface BlockItemProps {
@@ -46,7 +39,8 @@ function getPlaceholder(type: BlockType): string {
 }
 
 function getBlockClassName(type: BlockType): string {
-  const base = "w-full outline-none bg-transparent text-notion-text leading-relaxed break-words";
+  const base =
+    "block min-w-0 w-full resize-none overflow-hidden outline-none bg-transparent text-notion-text leading-relaxed break-words placeholder:text-notion-muted";
   switch (type) {
     case "heading1":
       return `${base} text-[2em] font-bold leading-tight mt-4 mb-1`;
@@ -63,6 +57,11 @@ function getBlockClassName(type: BlockType): string {
   }
 }
 
+function resizeInput(input: HTMLTextAreaElement) {
+  input.style.height = "auto";
+  input.style.height = `${input.scrollHeight}px`;
+}
+
 export function BlockItem({
   block,
   index,
@@ -71,8 +70,8 @@ export function BlockItem({
   onFocusNext,
   onFocusPrev,
 }: BlockItemProps) {
-  const { updateBlock, deleteBlock, addBlock, changeBlockType, state } = useApp();
-  const contentRef = useRef<HTMLDivElement>(null);
+  const { updateBlock, updateBlocks, deleteBlock, changeBlockType, state } = useApp();
+  const contentRef = useRef<HTMLTextAreaElement>(null);
   const [slashMenu, setSlashMenu] = useState<{
     query: string;
     position: { top: number; left: number };
@@ -84,15 +83,31 @@ export function BlockItem({
   useEffect(() => {
     const el = contentRef.current;
     if (!el) return;
-    if (el.textContent !== block.content) {
-      el.textContent = block.content;
+    if (el.value !== block.content) {
+      el.value = block.content;
     }
+    resizeInput(el);
+  }, [block.content, block.id, block.type]);
+
+  // Native textareas need to resize when responsive layout changes their width.
+  useEffect(() => {
+    const el = contentRef.current;
+    if (!el) return;
+    let lastWidth = el.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (el.clientWidth !== lastWidth) {
+        lastWidth = el.clientWidth;
+        resizeInput(el);
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [block.id, block.type]);
 
   const saveContent = useCallback(() => {
     const el = contentRef.current;
     if (!el) return;
-    const text = el.textContent ?? "";
+    const text = el.value;
     if (text !== block.content) {
       updateBlock(pageId, block.id, { content: text });
     }
@@ -102,10 +117,11 @@ export function BlockItem({
     (item: SlashCommandItem) => {
       const el = contentRef.current;
       if (!el) return;
-      const text = el.textContent ?? "";
+      const text = el.value;
       const slashIndex = text.lastIndexOf("/");
       const newContent = slashIndex >= 0 ? text.slice(0, slashIndex) : text;
-      el.textContent = newContent;
+      el.value = newContent;
+      resizeInput(el);
       changeBlockType(pageId, block.id, item.type, newContent);
       setSlashMenu(null);
       // List and callout blocks replace the editable element on render.
@@ -113,7 +129,8 @@ export function BlockItem({
         const editor = contentRef.current;
         if (!editor) return;
         editor.focus();
-        window.getSelection()?.collapse(editor, editor.childNodes.length);
+        editor.setSelectionRange(editor.value.length, editor.value.length);
+        resizeInput(editor);
       });
     },
     [block.id, changeBlockType, pageId],
@@ -122,7 +139,8 @@ export function BlockItem({
   const handleInput = useCallback(() => {
     const el = contentRef.current;
     if (!el) return;
-    const text = el.textContent ?? "";
+    resizeInput(el);
+    const text = el.value;
 
     const slashMatch = text.match(/\/([^/\n]*)$/);
     if (slashMatch && block.type === "paragraph") {
@@ -139,9 +157,9 @@ export function BlockItem({
     }
   }, [block.type]);
 
-  const handleKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     const el = contentRef.current;
-    if (!el) return;
+    if (!el || e.nativeEvent.isComposing) return;
 
     if (slashMenu && (e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "Enter")) {
       return;
@@ -150,17 +168,20 @@ export function BlockItem({
     if (e.key === "Enter" && !e.shiftKey) {
       if (block.type === "code") return;
       e.preventDefault();
-      saveContent();
+      // Save the active text and insert the new block in one state update.
+      const next = blocks.map((item) =>
+        item.id === block.id ? { ...item, content: el.value } : item,
+      );
+      next.splice(index + 1, 0, createBlock());
+      updateBlocks(pageId, next);
       setSlashMenu(null);
-      addBlock(pageId, index);
       setTimeout(() => onFocusNext(index), 0);
       return;
     }
 
     if (e.key === "Backspace") {
-      const text = el.textContent ?? "";
-      const selection = window.getSelection();
-      const atStart = selection?.anchorOffset === 0 && selection?.focusOffset === 0;
+      const text = el.value;
+      const atStart = el.selectionStart === 0 && el.selectionEnd === 0;
 
       if (text === "") {
         e.preventDefault();
@@ -176,15 +197,19 @@ export function BlockItem({
         const prevBlock = blocks[index - 1];
         if (prevBlock.type === "divider") return;
         const merged = prevBlock.content + text;
-        updateBlock(pageId, prevBlock.id, { content: merged });
-        deleteBlock(pageId, block.id);
+        // Merge and remove together so the second action cannot overwrite the first.
+        updateBlocks(
+          pageId,
+          blocks
+            .filter((item) => item.id !== block.id)
+            .map((item) => (item.id === prevBlock.id ? { ...item, content: merged } : item)),
+        );
         onFocusPrev(index);
       }
     }
 
     if (e.key === "ArrowUp" && index > 0) {
-      const selection = window.getSelection();
-      if (selection?.anchorOffset === 0) {
+      if (el.selectionStart === 0 && el.selectionEnd === 0) {
         e.preventDefault();
         onFocusPrev(index);
       }
@@ -194,12 +219,6 @@ export function BlockItem({
       e.preventDefault();
       onFocusNext(index);
     }
-  };
-
-  const handlePaste = (e: ClipboardEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    const text = e.clipboardData.getData("text/plain");
-    document.execCommand("insertText", false, text);
   };
 
   if (block.type === "divider") {
@@ -255,19 +274,22 @@ export function BlockItem({
   const isListLike =
     block.type === "bulleted_list" || block.type === "numbered_list" || block.type === "todo";
 
+  // A native textarea supplies plain-text pasting, undo, keyboard selection, and
+  // a multiline textbox without emulating native editing via ARIA or execCommand.
   const contentEl = (
-    <div
+    <textarea
       ref={contentRef}
-      contentEditable
-      suppressContentEditableWarning
-      data-placeholder={getPlaceholder(block.type)}
+      data-block-editor
+      aria-label={`ブロック ${index + 1}`}
+      defaultValue={block.content}
+      placeholder={getPlaceholder(block.type)}
+      rows={1}
       className={`${getBlockClassName(block.type)} ${
         block.type === "todo" && block.checked ? "text-notion-muted line-through" : ""
       }`}
       onInput={handleInput}
       onBlur={saveContent}
       onKeyDown={handleKeyDown}
-      onPaste={handlePaste}
     />
   );
 
@@ -312,6 +334,7 @@ export function BlockItem({
       {slashMenu && (
         <SlashMenu
           key={slashMenu.query}
+          editorRef={contentRef}
           query={slashMenu.query}
           position={slashMenu.position}
           onSelect={handleSlashSelect}
