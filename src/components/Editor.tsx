@@ -13,7 +13,7 @@ export function Editor() {
   const focusBlock = useCallback((index: number) => {
     setTimeout(() => {
       const wrapper = document.querySelector(
-        `[data-block-index="${index}"] [contenteditable]`
+        `[data-block-index="${index}"] [contenteditable]`,
       ) as HTMLElement | null;
       if (wrapper) {
         wrapper.focus();
@@ -32,14 +32,11 @@ export function Editor() {
     }, 10);
   }, []);
 
-  const onFocusNext = useCallback(
-    (index: number) => focusBlock(index + 1),
-    [focusBlock]
-  );
+  const onFocusNext = useCallback((index: number) => focusBlock(index + 1), [focusBlock]);
 
   const onFocusPrev = useCallback(
     (index: number) => focusBlock(Math.max(0, index - 1)),
-    [focusBlock]
+    [focusBlock],
   );
 
   useEffect(() => {
@@ -80,9 +77,7 @@ export function Editor() {
             className="mb-2 flex h-16 w-16 items-center justify-center rounded hover:bg-notion-hover md:h-[78px] md:w-[78px]"
             aria-label="ページアイコンを変更"
           >
-            <span className="text-5xl leading-none md:text-[78px]">
-              {currentPage.icon}
-            </span>
+            <span className="text-5xl leading-none md:text-[78px]">{currentPage.icon}</span>
           </button>
 
           <textarea

@@ -38,10 +38,7 @@ function getChildPages(pages: Record<string, Page>, parentId: string | null): Pa
     .sort((a, b) => a.createdAt - b.createdAt);
 }
 
-function deletePageRecursive(
-  pages: Record<string, Page>,
-  pageId: string
-): Record<string, Page> {
+function deletePageRecursive(pages: Record<string, Page>, pageId: string): Record<string, Page> {
   const next = { ...pages };
   const children = getChildPages(next, pageId);
   for (const child of children) {
@@ -86,9 +83,7 @@ function reducer(state: AppState, action: Action): AppState {
       const pages = deletePageRecursive(state.pages, action.pageId);
       const remaining = Object.keys(pages);
       const currentPageId =
-        state.currentPageId === action.pageId
-          ? remaining[0]
-          : state.currentPageId;
+        state.currentPageId === action.pageId ? remaining[0] : state.currentPageId;
       return { ...state, pages, currentPageId };
     }
 
@@ -161,7 +156,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       restored: current.restored || action.type === "HYDRATE",
     }),
     undefined,
-    () => ({ state: createInitialState(), restored: false })
+    () => ({ state: createInitialState(), restored: false }),
   );
 
   useEffect(() => {
@@ -178,7 +173,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const childPages = useCallback(
     (parentId: string | null) => getChildPages(state.pages, parentId),
-    [state.pages]
+    [state.pages],
   );
 
   const updateBlocks = useCallback((pageId: string, blocks: Block[]) => {
@@ -193,19 +188,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
       blocks.splice(afterIndex + 1, 0, createBlock(type));
       updateBlocks(pageId, blocks);
     },
-    [state.pages, updateBlocks]
+    [state.pages, updateBlocks],
   );
 
   const updateBlock = useCallback(
     (pageId: string, blockId: string, updates: Partial<Block>) => {
       const page = state.pages[pageId];
       if (!page) return;
-      const blocks = page.blocks.map((b) =>
-        b.id === blockId ? { ...b, ...updates } : b
-      );
+      const blocks = page.blocks.map((b) => (b.id === blockId ? { ...b, ...updates } : b));
       updateBlocks(pageId, blocks);
     },
-    [state.pages, updateBlocks]
+    [state.pages, updateBlocks],
   );
 
   const deleteBlock = useCallback(
@@ -215,7 +208,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       const blocks = page.blocks.filter((b) => b.id !== blockId);
       updateBlocks(pageId, blocks);
     },
-    [state.pages, updateBlocks]
+    [state.pages, updateBlocks],
   );
 
   const changeBlockType = useCallback(
@@ -227,13 +220,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         return {
           ...createBlock(type, content),
           id: b.id,
-          checked: type === "todo" ? b.checked ?? false : undefined,
-          icon: type === "callout" ? b.icon ?? "💡" : undefined,
+          checked: type === "todo" ? (b.checked ?? false) : undefined,
+          icon: type === "callout" ? (b.icon ?? "💡") : undefined,
         };
       });
       updateBlocks(pageId, blocks);
     },
-    [state.pages, updateBlocks]
+    [state.pages, updateBlocks],
   );
 
   const value = useMemo<AppContextValue>(
@@ -242,15 +235,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       restored,
       currentPage,
       childPages,
-      setCurrentPage: (pageId) =>
-        dispatch({ type: "SET_CURRENT_PAGE", pageId }),
+      setCurrentPage: (pageId) => dispatch({ type: "SET_CURRENT_PAGE", pageId }),
       toggleSidebar: () => dispatch({ type: "TOGGLE_SIDEBAR" }),
       setSidebar: (open) => dispatch({ type: "SET_SIDEBAR", open }),
       toggleTheme: () => dispatch({ type: "TOGGLE_THEME" }),
       addPage: (parentId) => dispatch({ type: "ADD_PAGE", parentId }),
       deletePage: (pageId) => dispatch({ type: "DELETE_PAGE", pageId }),
-      updatePage: (pageId, updates) =>
-        dispatch({ type: "UPDATE_PAGE", pageId, updates }),
+      updatePage: (pageId, updates) => dispatch({ type: "UPDATE_PAGE", pageId, updates }),
       updateBlocks,
       replaceState: (s) => dispatch({ type: "REPLACE_STATE", state: s }),
       addBlock,
@@ -268,7 +259,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       updateBlock,
       deleteBlock,
       changeBlockType,
-    ]
+    ],
   );
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;

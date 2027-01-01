@@ -11,15 +11,8 @@ interface PageTreeItemProps {
 }
 
 function PageTreeItem({ pageId, depth = 0 }: PageTreeItemProps) {
-  const {
-    state,
-    setCurrentPage,
-    childPages,
-    deletePage,
-    updatePage,
-    addPage,
-    setSidebar,
-  } = useApp();
+  const { state, setCurrentPage, childPages, deletePage, updatePage, addPage, setSidebar } =
+    useApp();
   const page = state.pages[pageId];
   const children = childPages(pageId);
   const [expanded, setExpanded] = useState(true);
@@ -121,7 +114,13 @@ function PageTreeItem({ pageId, depth = 0 }: PageTreeItemProps) {
             className="flex h-6 w-6 items-center justify-center rounded opacity-0 transition-opacity group-hover:opacity-100 hover:bg-notion-hover md:opacity-0 [.group:hover_&]:opacity-100 max-md:opacity-100"
             aria-label="ページメニュー"
           >
-            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" className="text-notion-muted">
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 16 16"
+              fill="currentColor"
+              className="text-notion-muted"
+            >
               <circle cx="3" cy="8" r="1.5" />
               <circle cx="8" cy="8" r="1.5" />
               <circle cx="13" cy="8" r="1.5" />
@@ -189,8 +188,7 @@ function PageTreeItem({ pageId, depth = 0 }: PageTreeItemProps) {
 }
 
 export function Sidebar() {
-  const { state, addPage, toggleTheme, replaceState, setSidebar, setCurrentPage } =
-    useApp();
+  const { state, addPage, toggleTheme, replaceState, setSidebar, setCurrentPage } = useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const rootPages = Object.values(state.pages)
     .filter((p) => p.parentId === null)
@@ -221,7 +219,9 @@ export function Sidebar() {
   return (
     <aside
       className={`fixed inset-y-0 left-0 z-40 flex w-[260px] flex-col border-r border-notion-border bg-notion-sidebar transition-transform duration-200 md:relative md:translate-x-0 ${
-        state.sidebarOpen ? "translate-x-0" : "-translate-x-full md:w-0 md:border-0 md:overflow-hidden"
+        state.sidebarOpen
+          ? "translate-x-0"
+          : "-translate-x-full md:w-0 md:border-0 md:overflow-hidden"
       }`}
     >
       <div className="flex h-12 shrink-0 items-center justify-between px-3 pt-safe">

@@ -49,7 +49,7 @@ export function SlashMenu({ query, position, onSelect, onClose }: SlashMenuProps
         onSelect(filtered[selectedIndex]);
       }
     },
-    [filtered, selectedIndex, onSelect]
+    [filtered, selectedIndex, onSelect],
   );
 
   if (filtered.length === 0) {
