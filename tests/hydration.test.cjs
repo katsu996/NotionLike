@@ -32,7 +32,10 @@ test("hydrate the welcome page before restoring and saving local data", async (t
   );
   await page.reload({ waitUntil: "networkidle" });
   assert.deepEqual(errors, []);
-  assert.equal(await page.locator("textarea").inputValue(), current.title);
+  assert.equal(
+    await page.getByRole("textbox", { name: "ページタイトル", exact: true }).inputValue(),
+    current.title,
+  );
   assert.equal(await page.locator("html.dark").count(), 1);
   const date = await page.evaluate((ms) => new Date(ms).toLocaleString("ja-JP"), current.updatedAt);
   assert.equal(await page.getByText(`最終更新: ${date}`).count(), 1);

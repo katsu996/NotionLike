@@ -1,43 +1,52 @@
 "use client";
 
-import { useRef, useEffect, useState, useCallback } from "react";
+import { useRef, useEffect, useState, useMemo, type RefObject } from "react";
 import { SLASH_COMMANDS, type SlashCommandItem } from "@/lib/types";
 
 interface SlashMenuProps {
+  editorRef: RefObject<HTMLTextAreaElement | null>;
   query: string;
   position: { top: number; left: number };
   onSelect: (item: SlashCommandItem) => void;
   onClose: () => void;
 }
 
-export function SlashMenu({ query, position, onSelect, onClose }: SlashMenuProps) {
+export function SlashMenu({ editorRef, query, position, onSelect, onClose }: SlashMenuProps) {
   const [selectedIndex, setSelectedIndex] = useState(0);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLFieldSetElement>(null);
 
-  const filtered = SLASH_COMMANDS.filter((cmd) => {
-    const q = query.toLowerCase();
-    if (!q) return true;
-    return (
-      cmd.label.toLowerCase().includes(q) ||
-      cmd.description.toLowerCase().includes(q) ||
-      cmd.keywords.some((k) => k.toLowerCase().includes(q))
-    );
-  });
+  const filtered = useMemo(
+    () =>
+      SLASH_COMMANDS.filter((cmd) => {
+        const q = query.toLowerCase();
+        if (!q) return true;
+        return (
+          cmd.label.toLowerCase().includes(q) ||
+          cmd.description.toLowerCase().includes(q) ||
+          cmd.keywords.some((k) => k.toLowerCase().includes(q))
+        );
+      }),
+    [query],
+  );
 
   useEffect(() => {
+    // The editor retains focus while the user types a slash query. Listen only
+    // to that editor or its own command group, not unrelated keyboard input.
     const handler = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing || !(e.target instanceof Node)) return;
+      const fromEditor = editorRef.current?.contains(e.target);
+      const fromMenu = menuRef.current?.contains(e.target);
+      if (!fromEditor && !fromMenu) return;
+
       if (e.key === "Escape") {
         e.preventDefault();
+        if (fromMenu) editorRef.current?.focus();
         onClose();
+        return;
       }
-    };
-    document.addEventListener("keydown", handler);
-    return () => document.removeEventListener("keydown", handler);
-  }, [onClose]);
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (filtered.length === 0) return;
+      // Buttons in the command group keep their native Tab/Enter behavior.
+      if (!fromEditor || filtered.length === 0) return;
       if (e.key === "ArrowDown") {
         e.preventDefault();
         setSelectedIndex((i) => (i + 1) % filtered.length);
@@ -48,14 +57,14 @@ export function SlashMenu({ query, position, onSelect, onClose }: SlashMenuProps
         e.preventDefault();
         onSelect(filtered[selectedIndex]);
       }
-    },
-    [filtered, selectedIndex, onSelect],
-  );
+    };
+    document.addEventListener("keydown", handler);
+    return () => document.removeEventListener("keydown", handler);
+  }, [editorRef, filtered, selectedIndex, onSelect, onClose]);
 
   if (filtered.length === 0) {
     return (
       <div
-        ref={menuRef}
         className="fixed z-50 w-72 rounded-lg border border-notion-border bg-notion-bg p-3 shadow-xl"
         style={{ top: position.top, left: position.left }}
       >
@@ -65,14 +74,16 @@ export function SlashMenu({ query, position, onSelect, onClose }: SlashMenuProps
   }
 
   return (
-    <div
+    <fieldset
       ref={menuRef}
-      tabIndex={-1}
-      onKeyDown={handleKeyDown}
-      className="fixed z-50 max-h-80 w-72 overflow-y-auto rounded-lg border border-notion-border bg-notion-bg py-1 shadow-xl notion-scroll"
+      className="fixed z-50 max-h-80 w-72 min-w-0 overflow-y-auto rounded-lg border border-notion-border bg-notion-bg py-1 shadow-xl notion-scroll"
       style={{ top: position.top, left: position.left }}
     >
-      <div className="px-3 py-1.5 text-xs text-notion-muted">基本ブロック</div>
+      <legend className="sr-only">基本ブロック</legend>
+      <div aria-hidden="true" className="px-3 py-1.5 text-xs text-notion-muted">
+        基本ブロック
+      </div>
+      <output className="sr-only">候補: {filtered[selectedIndex].label}</output>
       {filtered.map((cmd, index) => (
         <button
           key={cmd.type}
@@ -83,7 +94,7 @@ export function SlashMenu({ query, position, onSelect, onClose }: SlashMenuProps
             index === selectedIndex ? "bg-notion-hover" : "hover:bg-notion-hover"
           }`}
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-notion-border bg-notion-bg text-xs font-medium">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-notion-border bg-notion-bg text-xs font-medium">
             {cmd.icon}
           </span>
           <div className="min-w-0">
@@ -92,6 +103,6 @@ export function SlashMenu({ query, position, onSelect, onClose }: SlashMenuProps
           </div>
         </button>
       ))}
-    </div>
+    </fieldset>
   );
 }

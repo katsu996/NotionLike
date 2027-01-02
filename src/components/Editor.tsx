@@ -6,28 +6,18 @@ import { BlockItem } from "./BlockItem";
 import { PAGE_ICONS } from "@/lib/types";
 
 export function Editor() {
-  const { currentPage, updatePage, state, restored, setSidebar } = useApp();
+  const { currentPage, updatePage, restored, setSidebar } = useApp();
   const blockRefs = useRef<Map<number, HTMLDivElement>>(new Map());
   const titleRef = useRef<HTMLTextAreaElement>(null);
 
   const focusBlock = useCallback((index: number) => {
     setTimeout(() => {
-      const wrapper = document.querySelector(
-        `[data-block-index="${index}"] [contenteditable]`,
-      ) as HTMLElement | null;
-      if (wrapper) {
-        wrapper.focus();
-        const range = document.createRange();
-        const sel = window.getSelection();
-        if (wrapper.childNodes.length > 0) {
-          range.selectNodeContents(wrapper);
-          range.collapse(false);
-        } else {
-          range.setStart(wrapper, 0);
-          range.collapse(true);
-        }
-        sel?.removeAllRanges();
-        sel?.addRange(range);
+      const input = document.querySelector<HTMLTextAreaElement>(
+        `[data-block-index="${index}"] [data-block-editor]`,
+      );
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
       }
     }, 10);
   }, []);
@@ -40,7 +30,7 @@ export function Editor() {
   );
 
   useEffect(() => {
-    if (titleRef.current && currentPage) {
+    if (titleRef.current) {
       titleRef.current.style.height = "auto";
       titleRef.current.style.height = `${titleRef.current.scrollHeight}px`;
     }
@@ -74,7 +64,7 @@ export function Editor() {
                 icon: PAGE_ICONS[(idx + 1) % PAGE_ICONS.length],
               });
             }}
-            className="mb-2 flex h-16 w-16 items-center justify-center rounded hover:bg-notion-hover md:h-[78px] md:w-[78px]"
+            className="mb-2 flex h-16 w-16 items-center justify-center rounded-sm hover:bg-notion-hover md:h-[78px] md:w-[78px]"
             aria-label="ページアイコンを変更"
           >
             <span className="text-5xl leading-none md:text-[78px]">{currentPage.icon}</span>
@@ -82,6 +72,7 @@ export function Editor() {
 
           <textarea
             ref={titleRef}
+            aria-label="ページタイトル"
             value={currentPage.title}
             onChange={(e) => {
               updatePage(currentPage.id, { title: e.target.value });
@@ -90,7 +81,7 @@ export function Editor() {
             }}
             placeholder="無題"
             rows={1}
-            className="w-full resize-none overflow-hidden bg-transparent text-3xl font-bold leading-tight text-notion-text outline-none placeholder:text-notion-muted md:text-[2.5rem]"
+            className="w-full resize-none overflow-hidden bg-transparent text-3xl font-bold leading-tight text-notion-text outline-hidden placeholder:text-notion-muted md:text-[2.5rem]"
           />
         </div>
 
