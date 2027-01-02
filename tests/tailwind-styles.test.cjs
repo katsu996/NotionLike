@@ -34,8 +34,11 @@ test("static export retains theme tokens, responsive layout and slash menu style
   await page.setViewportSize({ width: 390, height: 844 });
   const header = page.locator("header");
   assert.equal(await header.evaluate((el) => getComputedStyle(el).display), "flex");
-  const close = page.getByRole("button", { name: "サイドバーを閉じる" });
-  if (await close.count()) await close.click({ position: { x: 350, y: 100 } });
+  const close = page.getByLabel("サイドバーを閉じる", { exact: true });
+  await close.click({ position: { x: 350, y: 100 } });
+  await page.waitForFunction(
+    () => document.querySelector("aside").getBoundingClientRect().right <= 1,
+  );
   await page.getByRole("button", { name: "メニューを開く" }).click();
   await page.waitForFunction(
     () => Math.abs(document.querySelector("aside").getBoundingClientRect().left) < 1,
