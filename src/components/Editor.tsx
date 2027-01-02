@@ -64,7 +64,7 @@ export function Editor() {
                 icon: PAGE_ICONS[(idx + 1) % PAGE_ICONS.length],
               });
             }}
-            className="mb-2 flex h-16 w-16 items-center justify-center rounded hover:bg-notion-hover md:h-[78px] md:w-[78px]"
+            className="mb-2 flex h-16 w-16 items-center justify-center rounded-sm hover:bg-notion-hover md:h-[78px] md:w-[78px]"
             aria-label="ページアイコンを変更"
           >
             <span className="text-5xl leading-none md:text-[78px]">{currentPage.icon}</span>
@@ -81,7 +81,7 @@ export function Editor() {
             }}
             placeholder="無題"
             rows={1}
-            className="w-full resize-none overflow-hidden bg-transparent text-3xl font-bold leading-tight text-notion-text outline-none placeholder:text-notion-muted md:text-[2.5rem]"
+            className="w-full resize-none overflow-hidden bg-transparent text-3xl font-bold leading-tight text-notion-text outline-hidden placeholder:text-notion-muted md:text-[2.5rem]"
           />
         </div>
 

@@ -64,7 +64,7 @@ function PageTreeItem({ pageId, depth = 0 }: PageTreeItemProps) {
           <button
             type="button"
             onClick={() => setExpanded(!expanded)}
-            className="mr-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-notion-muted hover:bg-notion-hover"
+            className="mr-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-sm text-notion-muted hover:bg-notion-hover"
             aria-label={expanded ? "折りたたむ" : "展開する"}
           >
             <svg
@@ -92,7 +92,7 @@ function PageTreeItem({ pageId, depth = 0 }: PageTreeItemProps) {
               if (e.key === "Enter") commitRename();
               if (e.key === "Escape") setEditing(false);
             }}
-            className="min-w-0 flex-1 rounded bg-notion-bg px-1 py-0.5 text-sm outline-none ring-1 ring-notion-accent"
+            className="min-w-0 flex-1 rounded-sm bg-notion-bg px-1 py-0.5 text-sm outline-hidden ring-1 ring-notion-accent"
           />
         ) : (
           <button
@@ -118,7 +118,7 @@ function PageTreeItem({ pageId, depth = 0 }: PageTreeItemProps) {
           <button
             type="button"
             onClick={() => setShowMenu(!showMenu)}
-            className="flex h-6 w-6 items-center justify-center rounded opacity-0 transition-opacity group-hover:opacity-100 hover:bg-notion-hover md:opacity-0 [.group:hover_&]:opacity-100 max-md:opacity-100"
+            className="flex h-6 w-6 items-center justify-center rounded-sm opacity-0 transition-opacity group-hover:opacity-100 hover:bg-notion-hover md:opacity-0 [.group:hover_&]:opacity-100 max-md:opacity-100"
             aria-label="ページメニュー"
           >
             <svg
@@ -164,7 +164,7 @@ function PageTreeItem({ pageId, depth = 0 }: PageTreeItemProps) {
                       updatePage(pageId, { icon });
                       setShowMenu(false);
                     }}
-                    className="flex h-7 w-7 items-center justify-center rounded hover:bg-notion-hover"
+                    className="flex h-7 w-7 items-center justify-center rounded-sm hover:bg-notion-hover"
                   >
                     {icon}
                   </button>

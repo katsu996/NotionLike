@@ -40,7 +40,7 @@ function getPlaceholder(type: BlockType): string {
 
 function getBlockClassName(type: BlockType): string {
   const base =
-    "block min-w-0 w-full resize-none overflow-hidden outline-none bg-transparent text-notion-text leading-relaxed break-words placeholder:text-notion-muted";
+    "block min-w-0 w-full resize-none overflow-hidden outline-hidden bg-transparent text-notion-text leading-relaxed wrap-break-word placeholder:text-notion-muted";
   switch (type) {
     case "heading1":
       return `${base} text-[2em] font-bold leading-tight mt-4 mb-1`;
@@ -51,7 +51,7 @@ function getBlockClassName(type: BlockType): string {
     case "quote":
       return `${base} italic pl-4 border-l-[3px] border-notion-quote-border`;
     case "code":
-      return `${base} font-mono text-sm bg-notion-code-bg rounded px-3 py-2 my-1 whitespace-pre-wrap`;
+      return `${base} font-mono text-sm bg-notion-code-bg rounded-sm px-3 py-2 my-1 whitespace-pre-wrap`;
     default:
       return `${base} text-base min-h-[1.5em] py-[3px]`;
   }
@@ -247,7 +247,7 @@ export function BlockItem({
           <button
             type="button"
             onClick={() => updateBlock(pageId, block.id, { checked: !block.checked })}
-            className={`mt-[7px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded border transition-colors ${
+            className={`mt-[7px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-sm border transition-colors ${
               block.checked
                 ? "border-notion-accent bg-notion-accent text-white"
                 : "border-notion-muted hover:border-notion-accent"

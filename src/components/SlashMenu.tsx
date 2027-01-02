@@ -94,7 +94,7 @@ export function SlashMenu({ editorRef, query, position, onSelect, onClose }: Sla
             index === selectedIndex ? "bg-notion-hover" : "hover:bg-notion-hover"
           }`}
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded border border-notion-border bg-notion-bg text-xs font-medium">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-sm border border-notion-border bg-notion-bg text-xs font-medium">
             {cmd.icon}
           </span>
           <div className="min-w-0">
